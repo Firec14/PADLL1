@@ -1,0 +1,14 @@
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\bin\Debug\net9.0\Sender.exe
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\bin\Debug\net9.0\Sender.deps.json
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\bin\Debug\net9.0\Sender.runtimeconfig.json
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\bin\Debug\net9.0\Sender.dll
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\bin\Debug\net9.0\Sender.pdb
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.AssemblyInfoInputs.cache
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.AssemblyInfo.cs
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.csproj.CoreCompileInputs.cache
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.dll
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\refint\Sender.dll
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.pdb
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.genruntimeconfig.cache
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\ref\Sender.dll
