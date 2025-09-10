@@ -12,3 +12,4 @@ C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\refint\Send
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.pdb
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.genruntimeconfig.cache
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\ref\Sender.dll
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Sender\obj\Debug\net9.0\Sender.sourcelink.json

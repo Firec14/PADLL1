@@ -1,8 +1,6 @@
-﻿using System;
-using System.IO;
-using System.Net.Sockets;
+﻿using System.Net.Sockets;
 using System.Text;
-using System.Threading;
+using System.Text.Json;
 
 class Receiver
 {
@@ -11,8 +9,9 @@ class Receiver
         string brokerAddress = "127.0.0.1";
         int brokerPort = 10000;
 
-        Console.Write("Introdu subiectul ce te interesează: ");
-        string subject = Console.ReadLine().Trim();
+        Console.Write("Introdu subiectele ce te intereseaza (separate prin virgula): ");
+        string input = Console.ReadLine().Trim();
+        var subjects = input.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         Console.Write("Introdu identificatorul unic: ");
         string id = Console.ReadLine().Trim();
@@ -22,16 +21,25 @@ class Receiver
         using var writer = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
         using var reader = new StreamReader(stream, Encoding.UTF8);
 
-        string initMessage = "{ \"role\": \"RECEIVER\", \"id\": \"" + id + "\", \"subject\": \"" + subject + "\" }";
+        // Construiește JSON cu array de subiecte
+        var initMessageObj = new
+        {
+            role = "RECEIVER",
+            id,
+            subjects
+        };
+
+        string initMessage = JsonSerializer.Serialize(initMessageObj);
         writer.WriteLine(initMessage);
         Console.WriteLine("Trimis la Broker: " + initMessage);
 
+        // Thread care primește mesajele
         Thread listenThread = new Thread(() =>
         {
             try
             {
                 string line;
-                Console.WriteLine("Aștept mesaje cu subject = " + subject + "...");
+                Console.WriteLine("Aștept mesaje pentru subiectele: " + string.Join(", ", subjects));
                 while ((line = reader.ReadLine()) != null)
                 {
                     Console.WriteLine("Mesaj primit: " + line);
@@ -44,6 +52,13 @@ class Receiver
         });
 
         listenThread.Start();
+
+        // Main thread doar așteaptă
         listenThread.Join();
+        while (true)
+        {
+            Thread.Sleep(1000);
+        }
+        
     }
 }

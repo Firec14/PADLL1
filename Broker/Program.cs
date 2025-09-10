@@ -1,37 +1,35 @@
-﻿using System;
-using System.Collections.Concurrent;
-using System.IO;
-using System.Net;
+﻿using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
-using System.Threading;
+using System.Collections.Concurrent;
 
 class Broker
 {
-    private static ConcurrentDictionary<TcpClient, string> receivers = new();
-    private static string storagePath = @"C:\Users\Iaroslav-DELL\Desktop\UTM\PAD\Lab 1\Broker Storage\messages.txt";
-
     static void Main()
     {
         int brokerPort = 10000;
-        Directory.CreateDirectory(Path.GetDirectoryName(storagePath));
+        string storagePath = @"C:\Users\Iaroslav-DELL\Desktop\UTM\PAD\Lab 1\Broker Storage";
+        Directory.CreateDirectory(storagePath);
+        string storageFile = Path.Combine(storagePath, "messages.txt");
+
+        // Dicționar pentru Receiveri: TcpClient -> array de subiecte
+        var receivers = new ConcurrentDictionary<TcpClient, string[]>();
 
         TcpListener server = new TcpListener(IPAddress.Any, brokerPort);
         server.Start();
-        Console.WriteLine("Broker-ul rulează pe portul: " + brokerPort);
+        Console.WriteLine("Broker pornit pe portul: " + brokerPort);
 
         while (true)
         {
-            var client = server.AcceptTcpClient();
+            TcpClient client = server.AcceptTcpClient();
             Console.WriteLine("Client nou: " + client.Client.RemoteEndPoint);
 
-            ThreadPool.QueueUserWorkItem(_ => HandleClient(client));
+            ThreadPool.QueueUserWorkItem(_ => HandleClient(client, receivers, storageFile));
         }
     }
 
-    private static void HandleClient(TcpClient client)
+    static void HandleClient(TcpClient client, ConcurrentDictionary<TcpClient, string[]> receivers, string storageFile)
     {
         using var stream = client.GetStream();
         using var reader = new StreamReader(stream, Encoding.UTF8);
@@ -40,70 +38,81 @@ class Broker
         try
         {
             string firstLine = reader.ReadLine();
-            if (firstLine == null) return;
+            var doc = JsonDocument.Parse(firstLine);
+            var role = doc.RootElement.GetProperty("role").GetString();
 
-            if (firstLine.Contains("\"role\": \"RECEIVER\""))
+            // ---------- RECEIVER ----------
+            if (role == "RECEIVER")
             {
-                string subject = ExtractField(firstLine, "subject");
-                receivers[client] = subject;
-                Console.WriteLine("Receiver conectat pentru subiect: " + subject);
+                var subjectsArray = doc.RootElement.GetProperty("subjects")
+                                                  .EnumerateArray()
+                                                  .Select(x => x.GetString())
+                                                  .ToArray();
 
-                while (client.Connected) Thread.Sleep(1000);
+                receivers[client] = subjectsArray;
+                Console.WriteLine("Receiver conectat pentru subiecte: " + string.Join(", ", subjectsArray));
+
+                // Ține clientul conectat
+                while (client.Connected)
+                    Thread.Sleep(1000);
             }
-            else if (firstLine.Contains("\"role\": \"SENDER\""))
+            // ---------- SENDER ----------
+            else if (role == "SENDER")
             {
                 Console.WriteLine("Sender conectat");
+
                 string line;
                 while ((line = reader.ReadLine()) != null)
                 {
-                    HandleSenderMessage(line);
+                    Console.WriteLine("Mesaj primit de la Sender: " + line);
+
+                    // Salvează mesajul în fișier
+                    lock (storageFile)
+                    {
+                        File.AppendAllText(storageFile, line + Environment.NewLine);
+                    }
+
+                    // Extrage subiectul mesajului
+                    var msgDoc = JsonDocument.Parse(line);
+                    string messageSubject = msgDoc.RootElement.GetProperty("subject").GetString();
+
+                    // Trimite mesajul către Receiveri care au subiectul respectiv
+                    foreach (var kvp in receivers)
+                    {
+                        var receiverClient = kvp.Key;
+                        var receiverSubjects = kvp.Value;
+
+                        if (receiverSubjects.Contains(messageSubject))
+                        {
+                            try
+                            {
+                                using var rWriter = new StreamWriter(receiverClient.GetStream(), Encoding.UTF8, leaveOpen: true) { AutoFlush = true };
+                                rWriter.WriteLine(line);
+                            }
+                            catch
+                            {
+                                Console.WriteLine("Nu s-a putut trimite mesajul către un Receiver.");
+                            }
+                        }
+                    }
                 }
+
                 Console.WriteLine("Sender s-a deconectat.");
             }
             else
             {
-                Console.WriteLine("Client necunoscut.");
+                Console.WriteLine("Client necunoscut, deconectare");
                 client.Close();
             }
         }
-        catch (Exception ex)
+        catch (Exception e)
         {
-            Console.WriteLine("Eroare: " + ex.Message);
+            Console.WriteLine("Eroare client: " + e.Message);
         }
         finally
         {
             receivers.TryRemove(client, out _);
             client.Close();
-        }
-    }
-
-    private static string ExtractField(string json, string field)
-    {
-        var match = Regex.Match(json, $"\"{field}\"\\s*:\\s*\"([^\"]*)\"");
-        return match.Success ? match.Groups[1].Value : "";
-    }
-
-    private static void HandleSenderMessage(string msg)
-    {
-        Console.WriteLine("Mesaj primit: " + msg);
-        File.AppendAllText(storagePath, msg + Environment.NewLine);
-
-        string subject = ExtractField(msg, "subject");
-
-        foreach (var kvp in receivers)
-        {
-            if (kvp.Value == subject)
-            {
-                try
-                {
-                    using var writer = new StreamWriter(kvp.Key.GetStream(), Encoding.UTF8, leaveOpen: true) { AutoFlush = true };
-                    writer.WriteLine(msg);
-                }
-                catch
-                {
-                    // ignorăm receiverul deconectat
-                }
-            }
         }
     }
 }

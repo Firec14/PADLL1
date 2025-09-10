@@ -12,3 +12,4 @@ C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Receiver\obj\Debug\net9.0\refint\Re
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Receiver\obj\Debug\net9.0\Receiver.pdb
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Receiver\obj\Debug\net9.0\Receiver.genruntimeconfig.cache
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Receiver\obj\Debug\net9.0\ref\Receiver.dll
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Receiver\obj\Debug\net9.0\Receiver.sourcelink.json

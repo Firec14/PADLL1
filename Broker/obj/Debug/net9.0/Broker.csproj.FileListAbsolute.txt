@@ -12,3 +12,4 @@ C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Broker\obj\Debug\net9.0\refint\Brok
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Broker\obj\Debug\net9.0\Broker.pdb
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Broker\obj\Debug\net9.0\Broker.genruntimeconfig.cache
 C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Broker\obj\Debug\net9.0\ref\Broker.dll
+C:\Users\Iaroslav-DELL\RiderProjects\LL1_PAD\Broker\obj\Debug\net9.0\Broker.sourcelink.json
